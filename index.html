@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BSE Study Q&A — Amoud University</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; background: #f0f2f5; min-height: 100vh; }
+
+  /* HEADER */
+  .header { background: linear-gradient(135deg, #1a237e, #3949ab); color: #fff; padding: 20px 24px; }
+  .header h1 { font-size: 20px; font-weight: 700; }
+  .header p { font-size: 13px; opacity: 0.8; margin-top: 4px; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding: 14px 16px 0; background: #fff; border-bottom: 2px solid #e0e0e0; }
+  .tab { flex-shrink: 0; padding: 8px 16px; border-radius: 8px 8px 0 0; border: none; cursor: pointer; font-size: 12px; font-weight: 700; background: #e8eaf6; color: #3949ab; transition: all 0.2s; white-space: nowrap; }
+  .tab.active { color: #fff; }
+
+  /* CONTROLS */
+  .controls { display: flex; justify-content: flex-end; align-items: center; padding: 12px 16px; background: #fff; gap: 8px; border-bottom: 1px solid #eee; }
+  .btn-reveal { padding: 8px 18px; border: none; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; color: #fff; transition: opacity 0.2s; }
+  .btn-reveal:hover { opacity: 0.85; }
+  .count-badge { font-size: 12px; color: #666; }
+
+  /* CONTENT */
+  .content { padding: 16px; max-width: 820px; margin: 0 auto; }
+
+  /* SECTION */
+  .section { margin-bottom: 22px; }
+  .section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .section-num { color: #fff; border-radius: 6px; padding: 4px 12px; font-size: 12px; font-weight: 700; }
+  .section-title { font-size: 15px; font-weight: 700; }
+
+  /* DIAGRAM */
+  .diagram-box { background: #fff; border-radius: 10px; margin-bottom: 10px; border: 1.5px solid #c5cae9; overflow: hidden; }
+  .diagram-box svg { display: block; width: 100%; }
+
+  /* Q&A CARD */
+  .qa-card { background: #fff; border-radius: 10px; margin-bottom: 9px; border: 1.5px solid #e0e0e0; transition: border 0.2s; overflow: hidden; }
+  .qa-card.open { border-color: var(--accent); }
+  .qa-question { width: 100%; text-align: left; background: none; border: none; padding: 13px 15px; cursor: pointer; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .qa-question-text { font-size: 14px; font-weight: 600; color: #1a1a2e; line-height: 1.4; }
+  .qa-num { font-weight: 700; margin-right: 6px; }
+  .qa-arrow { font-size: 14px; flex-shrink: 0; margin-top: 2px; }
+  .qa-answer { display: none; padding: 0 15px 15px; }
+  .qa-card.open .qa-answer { display: block; }
+  .answer-box { background: #f3f3fb; border-radius: 8px; padding: 11px 13px; border-left: 3px solid var(--accent); }
+  .answer-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+  .answer-text { font-size: 13.5px; color: #1a1a2e; line-height: 1.75; white-space: pre-line; }
+
+  /* COMPARISON TABLE */
+  .cmp-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+  .cmp-table th { padding: 8px 10px; text-align: left; color: #fff; font-weight: 700; }
+  .cmp-table td { padding: 7px 10px; border-bottom: 1px solid #e0e0e0; }
+  .cmp-table tr:last-child td { border-bottom: none; }
+  .cmp-table tr:nth-child(even) td { background: #f5f5f5; }
+
+  @media (max-width: 600px) {
+    .header h1 { font-size: 17px; }
+    .qa-question-text { font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>📚 BSE Study Q&A — Amoud University</h1>
+  <p>BSE 6223 Software Requirements Engineering &nbsp;|&nbsp; BSE 6224 Software Modeling & Architecture</p>
+</div>
+
+<div class="tabs" id="tabs"></div>
+
+<div class="controls">
+  <span class="count-badge" id="countBadge"></span>
+  <button class="btn-reveal" id="btnReveal" onclick="toggleAll()">👁 Reveal All Answers</button>
+</div>
+
+<div class="content" id="content"></div>
+
+<script>
+const chapters = [
+  {
+    num:"01", label:"SRE Ch1", title:"Introduction to Software Requirements Engineering",
+    course:"BSE 6223", color:"#1565c0",
+    sections:[
+      {
+        title:"SRE — Core Concepts",
+        items:[
+          {q:"What is Software Requirements Engineering (SRE)?",
+           a:"SRE is the process of identifying, analyzing, documenting, validating, and managing the requirements of a software system.\n\nIt is the FIRST and most important phase in software development. Requirements act as the foundation for design, development, testing, and maintenance."},
+          {q:"What are the 3 objectives of Requirements Engineering?",
+           a:"1. Understand user needs\n2. Define system functions\n3. Reduce development errors\n4. Improve software quality"},
+          {q:"What is a Requirement?",
+           a:"A requirement describes WHAT the software must do or HOW it should behave.\n\nExample — Library System:\n• The system must allow searching books\n• The system must allow issuing books\n• The system must allow returning books"},
+        ]
+      },
+      {
+        title:"SDLC (Software Development Life Cycle)",
+        diagram:"sdlc",
+        items:[
+          {q:"What is SDLC?",
+           a:"SDLC is a structured, systematic process used to design, develop, test, and maintain software systems from beginning to end.\n\nIt provides a step-by-step framework for building high-quality software."},
+          {q:"What are the 7 phases of SDLC?",
+           a:"1. Planning — identify project goals and resources\n2. Requirement Analysis — gather and analyze user requirements\n3. System Design — create system architecture\n4. Implementation (Coding) — developers write the code\n5. Testing — check the system for errors and bugs\n6. Deployment — release the software to users\n7. Maintenance — fix problems and update the system"},
+          {q:"Why is SDLC used? (4 reasons)",
+           a:"1. Reduced Project Risks — planning identifies problems early\n2. Clear Communication — everyone uses the same plan\n3. Time and Cost Control — defined stages control the budget\n4. Better Quality Software — each phase includes testing"},
+          {q:"What is the Role of Requirements in SDLC?",
+           a:"Requirements are the FOUNDATION of the entire SDLC. They:\n• Guide system design\n• Help developers understand user needs\n• Provide a base for system testing\n• Reduce development errors\n• Improve communication between stakeholders"},
+        ]
+      },
+      {
+        title:"Types of Requirements",
+        diagram:"req_types",
+        items:[
+          {q:"What are the 2 main types of requirements?",
+           a:"1. Functional Requirements — describe WHAT the system should do (features and operations)\n2. Non-Functional Requirements — describe HOW the system performs (quality and performance)"},
+          {q:"Give examples of Functional Requirements (Online Shopping System)",
+           a:"• Users can register accounts\n• Users can search products\n• Users can add items to cart\n• Users can make payments\n\nFunctional = specific actions the system performs"},
+          {q:"Give examples of Non-Functional Requirements",
+           a:"• System response time should be less than 2 seconds\n• System should support multiple users simultaneously\n• System should ensure data security\n• System should be user-friendly\n\nNon-Functional = quality attributes (Performance, Security, Usability, Reliability, Scalability)"},
+          {q:"What is the difference between Functional and Non-Functional Requirements?",
+           a:"Feature       | Functional        | Non-Functional\nMeaning       | What system does  | How system works\nFocus         | Features & funcs  | Quality & perf\nExample       | Login system      | Fast login (2 sec)\nTesting       | Functional test   | Performance test\nType          | Specific actions  | System properties"},
+        ]
+      }
+    ]
+  },
+  {
+    num:"02", label:"SRE Ch2", title:"Requirements Fundamentals",
+    course:"BSE 6223", color:"#6a1b9a",
+    sections:[
+      {
+        title:"What is in a Requirement?",
+        items:[
+          {q:"How do you define a Software Requirement?",
+           a:"Requirements = What the system must do + How well it must perform.\n\nThey define:\n• System functions\n• System constraints\n• User expectations"},
+          {q:"What are the 3 characteristics of Functional Requirements?",
+           a:"1. Describe system behavior\n2. Based on user needs\n3. Easy to test (Yes/No answer — did it work or not?)"},
+          {q:"What are the 5 types of Non-Functional Requirements?",
+           a:"1. Performance — speed, response time\n2. Security — protection of data\n3. Usability — ease of use\n4. Reliability — system stability\n5. Scalability — ability to handle growth"},
+        ]
+      },
+      {
+        title:"SRS (Software Requirements Specification)",
+        items:[
+          {q:"What is an SRS document?",
+           a:"SRS (Software Requirements Specification) is a document that describes:\n• What the system should do\n• How the system should behave\n• All requirements (functional AND non-functional)\n\nPurpose: guide development and ensure correct system design"},
+          {q:"Why is SRS important? (6 reasons)",
+           a:"1. Everyone Agrees — clients, developers, testers all use the same document\n2. Saves Time and Money — fixing mistakes in requirements is cheaper than fixing code\n3. Clear Roadmap — developers know exactly what to build\n4. Legal Protection — serves as a contract between client and developer\n5. Basis for Estimation — helps estimate time, cost, resources\n6. Maintainability — future updates become easier"},
+          {q:"What are the Advantages of SRS?",
+           a:"• Clear understanding\n• Better planning\n• Improved quality\n• Reduces errors\n• Supports testing\n• Acts as agreement between parties"},
+          {q:"What are the Disadvantages of SRS?",
+           a:"1. Time-Consuming to Create — delays start of development\n2. Changes Are Difficult — updating repeatedly is costly\n3. Over-Engineering — 'analysis paralysis' (stuck in planning)\n4. Not Suitable for All Projects — small or R&D projects don't need it"},
+          {q:"What are the 5 key components of a robust SRS?",
+           a:"1. Purpose — why the software is being built\n2. Description — what the software will do\n3. Functional Requirements — features and behaviors\n4. Non-Functional Requirements — qualities like performance, security\n5. Constraints & Assumptions — limitations and beliefs"},
+        ]
+      }
+    ]
+  },
+  {
+    num:"03", label:"SRE Ch3", title:"Requirements Elicitation",
+    course:"BSE 6223", color:"#1b5e20",
+    sections:[
+      {
+        title:"What is Requirements Elicitation?",
+        items:[
+          {q:"What is Requirements Elicitation?",
+           a:"Requirements elicitation is the process of gathering, discovering, and defining the needs and expectations of stakeholders for a software system.\n\nIn short: collecting requirements from users and stakeholders.\n\nKey facts:\n• It is the FIRST step in requirements engineering\n• Involves communication with stakeholders\n• Uses techniques: interviews, questionnaires, observation, document analysis"},
+          {q:"Why is Requirements Elicitation important?",
+           a:"• Helps understand user needs clearly\n• Reduces errors in system design\n• Saves time and cost\n• Ensures the system meets user expectations\n\nIf NOT done properly: errors, increased cost, and system failure."},
+        ]
+      },
+      {
+        title:"4 Elicitation Techniques",
+        diagram:"elicitation",
+        items:[
+          {q:"What is the Interview technique?",
+           a:"A direct conversation between developer and stakeholders.\n\nTypes:\n• Structured — prepared questions\n• Unstructured — open discussion\n\nAdvantages: get detailed information, can ask follow-up questions\nDisadvantages: time-consuming, limited to one person at a time"},
+          {q:"What is the Questionnaire technique?",
+           a:"A set of written questions given to many users.\nCan be multiple-choice or open-ended.\n\nAdvantages: cost-effective, fast, covers many people, easy to analyze\nDisadvantage: limited detail — no real-time follow-up possible"},
+          {q:"What is the Observation technique?",
+           a:"Watching users while they perform their real tasks.\n\nAdvantages: shows real behavior, useful when users cannot explain clearly\nDisadvantages: time-consuming, users may change behavior when observed"},
+          {q:"What is Document Analysis?",
+           a:"Studying existing documents like reports, forms, manuals, and business records to understand the current system.\n\nAdvantages: provides accurate existing data, easy to access\nDisadvantages: may be outdated, not always complete"},
+          {q:"What is the difference between Elicitation and Analysis?",
+           a:"Aspect     | Elicitation          | Analysis\nPurpose    | Gather requirements  | Analyze and refine them\nStage      | Early stage          | After elicitation\nFocus      | Understand user needs| Improve requirement quality\nData       | Raw requirements     | Organized requirements\nActivities | Interviews, surveys  | Validation, classification"},
+        ]
+      }
+    ]
+  },
+  {
+    num:"04", label:"SRE Ch4", title:"Requirements Analysis",
+    course:"BSE 6223", color:"#bf360c",
+    sections:[
+      {
+        title:"Requirements Analysis",
+        items:[
+          {q:"What is Requirements Analysis?",
+           a:"Requirements Analysis is the process of organizing and analyzing collected requirements to ensure they are:\n• Correct — represent real user needs\n• Complete — nothing important is missing\n• Consistent — no conflicts between requirements\n• Clear — easy to understand\n• Feasible — possible to implement\n\nGoal: check, organize, and improve requirements so developers can build the correct system."},
+          {q:"What are the 7 problems that occur WITHOUT Requirements Analysis?",
+           a:"1. Unclear Requirements — confusion during development\n2. Incomplete System — important features missing\n3. Conflicting Requirements — different requirements contradict each other\n4. Poor System Quality — many bugs, low performance\n5. Increased Cost and Time — fixing mistakes later is expensive\n6. User Dissatisfaction — users may reject the system\n7. Project Failure — entire project may fail"},
+          {q:"Example: Why is analysis critical?",
+           a:"Library System WITHOUT analysis:\n• May not include borrowing rules\n• Users may not log in properly\n• System may not work as expected\n\nSolution: Always analyze requirements BEFORE development begins."},
+          {q:"How do you organize requirements during analysis?",
+           a:"Group them into two categories:\n\nFunctional Requirements:\n• User login and role management\n• Data input, processing, and storage\n• Report generation and notifications\n\nNon-Functional Requirements:\n• Performance benchmarks and response times\n• Security standards and compliance\n• Scalability and maintainability"},
+        ]
+      }
+    ]
+  },
+  {
+    num:"05", label:"SRE Ch5", title:"Requirements Documentation",
+    course:"BSE 6223", color:"#004d40",
+    sections:[
+      {
+        title:"SRS Documentation",
+        items:[
+          {q:"What is Requirements Documentation?",
+           a:"An important step where all system requirements are written clearly and organized. The main document used is the SRS (Software Requirements Specification).\n\nAn SRS describes:\n• What the system should do (functional requirements)\n• How the system should perform (non-functional requirements)\n\nA good SRS ensures:\n• All requirements are clearly defined\n• Misunderstandings are reduced\n• The project is completed successfully"},
+          {q:"What are the 4 objectives of Requirements Documentation?",
+           a:"1. Provide a clear system description\n2. Serve as a basis for design and development\n3. Support testing and validation\n4. Help in project planning and estimation"},
+          {q:"What are the 3 key benefits (importance) of SRS?",
+           a:"1. Reduces ambiguity and misunderstandings\n2. Improves software quality\n3. Enables better project control and facilitates communication among stakeholders"},
+          {q:"What are the 5 components of a robust SRS?",
+           a:"1. Purpose — why software is built\n2. Description — what software will do\n3. Functional Requirements — features and behaviors\n4. Non-Functional Requirements — qualities like performance and security\n5. Constraints & Assumptions — limitations and beliefs"},
+          {q:"What are the 4 Best Practices for writing a clear SRS?",
+           a:"1. Engage the right stakeholders\n2. Use implementation-neutral language (say WHAT, not HOW)\n3. Refine and decompose requirements into smaller parts\n4. Check for consistency — no contradictions"},
+          {q:"SRS Example — Student Management System (SMS)",
+           a:"Purpose: Store and manage student info, track academic performance, automate reports.\n\nFunctional Requirements:\n• System shall allow students to register\n• System shall allow login with username/password\n• System shall store student details (name, ID, course)\n• System shall allow teachers to enter grades\n• System shall generate student reports\n\nNon-Functional Requirements:\n• System shall respond within 2 seconds\n• System shall ensure data security (password encryption)\n• System shall be available 24/7\n• System shall be user-friendly"},
+          {q:"What are the 3 types of Requirements Documents?",
+           a:"1. BRD — Business Requirements Document (why the project exists)\n2. FRD — Functional Requirements Document (what the system does)\n3. User Stories — short descriptions of features from a user perspective"},
+        ]
+      }
+    ]
+  },
+];
+
+let activeChapter = 0;
+let openItems = {};
+let allOpen = false;
+
+function getColor() { return chapters[activeChapter].color; }
+
+function renderTabs() {
+  const container = document.getElementById('tabs');
+  container.innerHTML = chapters.map((ch, i) => `
+    <button class="tab ${i===activeChapter?'active':''}"
+      style="${i===activeChapter?'background:'+ch.color+';color:#fff':''}"
+      onclick="switchChapter(${i})">${ch.label}</button>
+  `).join('');
+}
+
+function renderContent() {
+  const ch = chapters[activeChapter];
+  const color = ch.color;
+  document.getElementById('btnReveal').style.background = color;
+
+  let totalQ = ch.sections.reduce((s,sec)=>s+sec.items.length,0);
+  document.getElementById('countBadge').textContent = `${totalQ} questions · ${ch.sections.length} topics`;
+
+  const container = document.getElementById('content');
+  let html = '';
+
+  ch.sections.forEach((sec, si) => {
+    html += `<div class="section">`;
+    html += `<div class="section-header">
+      <span class="section-num" style="background:${color}">${si+1}</span>
+      <span class="section-title" style="color:${color}">${sec.title}</span>
+    </div>`;
+
+    // Diagram
+    if (sec.diagram) {
+      html += getDiagram(sec.diagram, color);
+    }
+
+    // Q&A items
+    sec.items.forEach((item, qi) => {
+      const key = `${si}-${qi}`;
+      const isOpen = !!openItems[key];
+      html += `
+        <div class="qa-card ${isOpen?'open':''}" id="card-${key}" style="--accent:${color}">
+          <button class="qa-question" onclick="toggleItem('${key}')">
+            <span class="qa-question-text">
+              <span class="qa-num" style="color:${color}">Q${qi+1}.</span>${item.q}
+            </span>
+            <span class="qa-arrow" style="color:${color}">${isOpen?'▲':'▼'}</span>
+          </button>
+          <div class="qa-answer">
+            <div class="answer-box">
+              <div class="answer-label" style="color:${color}">✅ Answer</div>
+              <div class="answer-text">${item.a}</div>
+            </div>
+          </div>
+        </div>`;
+    });
+
+    html += `</div>`;
+  });
+
+  container.innerHTML = html;
+}
+
+function getDiagram(type, color) {
+  const diagrams = {
+    sdlc: `<div class="diagram-box" style="padding:16px;background:#fff;border-radius:10px;margin-bottom:10px;border:1.5px solid #c5cae9;">
+      <p style="font-size:12px;font-weight:700;color:${color};margin-bottom:12px;text-align:center;">📊 SDLC Phases</p>
+      <div style="display:flex;flex-direction:column;gap:4px;">
+        ${[['1','Planning','Identify goals & resources','#1565c0'],
+           ['2','Requirement Analysis','Gather user requirements','#6a1b9a'],
+           ['3','System Design','Create architecture & design','#1b5e20'],
+           ['4','Implementation','Developers write code','#bf360c'],
+           ['5','Testing','Check for errors & bugs','#e65100'],
+           ['6','Deployment','Release software to users','#00695c'],
+           ['7','Maintenance','Fix problems & update','#4527a0']].map(([n,name,desc,c])=>`
+          <div style="display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:6px;background:#f5f5f5;">
+            <span style="background:${c};color:#fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">${n}</span>
+            <span style="font-size:13px;font-weight:700;color:#1a1a2e;min-width:120px">${name}</span>
+            <span style="font-size:12px;color:#666">${desc}</span>
+          </div>`).join('')}
+      </div>
+    </div>`,
+
+    req_types: `<div class="diagram-box" style="padding:16px;background:#fff;border-radius:10px;margin-bottom:10px;border:1.5px solid #c5cae9;">
+      <p style="font-size:12px;font-weight:700;color:${color};margin-bottom:12px;text-align:center;">📊 Types of Requirements</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div style="background:#e3f2fd;border-radius:8px;padding:12px;border-left:4px solid #1565c0">
+          <p style="font-weight:700;color:#1565c0;font-size:13px;margin-bottom:8px">⚙️ Functional</p>
+          <p style="font-size:12px;color:#333;margin-bottom:6px"><b>WHAT</b> the system does</p>
+          <p style="font-size:11px;color:#555">• Login/Logout<br>• Search products<br>• Generate reports<br>• Make payments</p>
+        </div>
+        <div style="background:#f3e5f5;border-radius:8px;padding:12px;border-left:4px solid #6a1b9a">
+          <p style="font-weight:700;color:#6a1b9a;font-size:13px;margin-bottom:8px">🎯 Non-Functional</p>
+          <p style="font-size:12px;color:#333;margin-bottom:6px"><b>HOW WELL</b> it performs</p>
+          <p style="font-size:11px;color:#555">• Performance<br>• Security<br>• Usability<br>• Reliability</p>
+        </div>
+      </div>
+    </div>`,
+
+    elicitation: `<div class="diagram-box" style="padding:16px;background:#fff;border-radius:10px;margin-bottom:10px;border:1.5px solid #c5cae9;">
+      <p style="font-size:12px;font-weight:700;color:${color};margin-bottom:12px;text-align:center;">📊 4 Elicitation Techniques</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        ${[['🎤','Interviews','One-on-one with stakeholders','#1565c0'],
+           ['📋','Questionnaires','Written surveys to many users','#6a1b9a'],
+           ['👁️','Observation','Watch users do real tasks','#1b5e20'],
+           ['📄','Document Analysis','Review existing records','#bf360c']].map(([ic,name,desc,c])=>`
+          <div style="background:#f8f8f8;border-radius:8px;padding:10px;border-top:3px solid ${c}">
+            <p style="font-size:18px;margin-bottom:4px">${ic}</p>
+            <p style="font-weight:700;font-size:13px;color:${c}">${name}</p>
+            <p style="font-size:11px;color:#666;margin-top:3px">${desc}</p>
+          </div>`).join('')}
+      </div>
+    </div>`,
+
+    uml_types: `<div class="diagram-box" style="padding:16px;background:#fff;border-radius:10px;margin-bottom:10px;border:1.5px solid #c5cae9;">
+      <p style="font-size:12px;font-weight:700;color:${color};margin-bottom:12px;text-align:center;">📊 UML Diagram Types</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        ${[['Class Diagram','Static structure','Classes, Attributes, Methods','#1a237e'],
+           ['Use Case Diagram','User interactions','Actors, Use Cases, Boundary','#880e4f'],
+           ['Sequence Diagram','Interaction over time','Messages, Lifelines, Objects','#004d40'],
+           ['Activity Diagram','Workflow/Process','Steps, Flow, Decisions','#bf360c'],
+           ['State Diagram','Object states','States, Transitions','#4527a0']].map(([name,type,comp,c])=>`
+          <div style="background:#f5f5f5;border-radius:8px;padding:10px;border-left:3px solid ${c}">
+            <p style="font-weight:700;font-size:12px;color:${c}">${name}</p>
+            <p style="font-size:11px;color:#333;margin:2px 0">${type}</p>
+            <p style="font-size:10px;color:#777">${comp}</p>
+          </div>`).join('')}
+      </div>
+    </div>`
+  };
+  return diagrams[type] || '';
+}
+
+function toggleItem(key) {
+  openItems[key] = !openItems[key];
+  const card = document.getElementById('card-'+key);
+  if (!card) return;
+  if (openItems[key]) {
+    card.classList.add('open');
+    card.querySelector('.qa-arrow').textContent = '▲';
+  } else {
+    card.classList.remove('open');
+    card.querySelector('.qa-arrow').textContent = '▼';
+  }
+}
+
+function toggleAll() {
+  const ch = chapters[activeChapter];
+  allOpen = !allOpen;
+  ch.sections.forEach((sec,si)=>{
+    sec.items.forEach((_,qi)=>{
+      openItems[`${si}-${qi}`] = allOpen;
+    });
+  });
+  document.getElementById('btnReveal').textContent = allOpen ? '🙈 Collapse All' : '👁 Reveal All Answers';
+  renderContent();
+}
+
+function switchChapter(i) {
+  activeChapter = i;
+  openItems = {};
+  allOpen = false;
+  document.getElementById('btnReveal').textContent = '👁 Reveal All Answers';
+  renderTabs();
+  renderContent();
+}
+
+renderTabs();
+renderContent();
+</script>
+</body>
+</html>
